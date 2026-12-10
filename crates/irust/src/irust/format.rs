@@ -1,5 +1,6 @@
 use crate::Options;
 use crossterm::style::Color;
+use irust_repl::EvalResult;
 use printer::printer::{PrintQueue, PrinterItem};
 use std::sync::OnceLock;
 
@@ -127,16 +128,12 @@ pub fn format_eval_output(
     Some(eval_output)
 }
 
-fn check_is_err(s: &str) -> bool {
-    !s.contains("[unoptimized + debuginfo]")
-}
-
 pub fn format_check_output(
-    output: String,
+    EvalResult { output, status }: EvalResult,
     show_warnings: bool,
     repl_name: &str,
 ) -> Option<PrintQueue> {
-    if check_is_err(&output) {
+    if !status.success() {
         Some(format_err_printqueue(&output, show_warnings, repl_name))
     } else {
         None
