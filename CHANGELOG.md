@@ -1,3 +1,7 @@
+**1.77.2**
+- Fix statement checking with newer cargo (nightly prints `[unoptimized + partial debuginfo]`): detect success with cargo's exit code instead of parsing its output (#161, #162 by DannyStoll1)
+- Fix `:type ()` printing `Unknown` with newer cargo
+
 **1.76.1**
 - switch back github linux builds to gnu (to allow scripting to work)
 - add a new script exmaple SuperAdd
