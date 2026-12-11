@@ -210,7 +210,7 @@ impl Script for ScriptManager {
     }
 
     fn startup_cmds(&mut self) -> Vec<Result<Option<Command>, rscript::Error>> {
-        self.startup_cmds.drain(..).collect()
+        std::mem::take(&mut self.startup_cmds)
     }
 
     fn shutdown_cmds(&mut self) -> Vec<Result<Option<Command>, rscript::Error>> {
