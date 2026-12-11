@@ -366,23 +366,19 @@ impl IRust {
         // On the other hand `Any` is more limited
 
         const TYPE_FOUND_MSG: &str = "expected `()`, found ";
-        const EMPTY_TYPE_MSG: &str = "dev [unoptimized + debuginfo]";
 
         let variable = self
             .buffer
             .to_string()
             .trim_start_matches(":type")
             .to_string();
-        let mut raw_out = String::new();
 
         let toolchain = self.options.toolchain;
         let get_type = format!("let _:() = {variable};");
 
         let cargo = self.repl.cargo.clone();
-        self.repl.eval_in_tmp_repl(get_type, |_| -> Result<()> {
-            let (_status, out) = cargo.cargo_build_output(false, false, toolchain)?;
-            raw_out = out;
-            Ok(())
+        let (status, raw_out) = self.repl.eval_in_tmp_repl(get_type, |_| -> Result<_> {
+            Ok(cargo.cargo_build_output(false, false, toolchain)?)
         })?;
 
         let var_type = if raw_out.contains(TYPE_FOUND_MSG) {
@@ -399,7 +395,8 @@ impl IRust {
                 // safe
                 .unwrap()
                 .to_string()
-        } else if raw_out.contains(EMPTY_TYPE_MSG) {
+        } else if status.success() {
+            // `let _:() = variable;` compiled, so the type is `()`
             "()".into()
         } else {
             "Unknown".into()
