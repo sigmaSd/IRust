@@ -466,7 +466,7 @@ impl IRust {
                 let check_result = self.repl.eval_check(buffer.clone());
                 self.after_compiling_hook();
                 if let Some(mut e) = format_check_output(
-                    check_result?.output,
+                    check_result?,
                     self.options.show_warnings,
                     &self.repl.cargo.name,
                 ) {
