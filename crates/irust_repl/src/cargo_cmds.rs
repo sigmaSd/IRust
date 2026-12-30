@@ -457,8 +457,37 @@ edition = \"{edition}\"",
     }
 
     /// Delete this repl specific folder, so for example `/tmp/irust_repls/irust_host_repl_$id` will
-    /// be deleted
+    /// be deleted, along with what it built in the shared target directory
     pub fn delete_project(&self) -> io::Result<()> {
+        self.delete_artifacts();
         std::fs::remove_dir_all(&self.paths.irust_dir)
+    }
+
+    /// `cargo clean -p` would do this, but it waits for the target directory lock, so exiting would
+    /// hang while another repl is building. The repl name is unique, so matching on it is enough
+    fn delete_artifacts(&self) {
+        let lib_name = format!("lib{}", self.name);
+        for profile in ["debug", "release"] {
+            let profile_dir = self.paths.irust_target_dir.join(profile);
+            for dir in ["", "deps", ".fingerprint", "incremental", "build"] {
+                let Ok(entries) = fs::read_dir(profile_dir.join(dir)) else {
+                    continue;
+                };
+                for entry in entries.flatten() {
+                    let file_name = entry.file_name();
+                    let file_name = file_name.to_string_lossy();
+                    if !file_name.starts_with(&self.name) && !file_name.starts_with(&lib_name) {
+                        continue;
+                    }
+                    let path = entry.path();
+                    // Best effort, a leftover file is harmless
+                    let _ = if path.is_dir() {
+                        fs::remove_dir_all(path)
+                    } else {
+                        fs::remove_file(path)
+                    };
+                }
+            }
+        }
     }
 }
