@@ -194,7 +194,7 @@ dependencies = [
 
 [[package]]
 name = "irust"
-version = "1.77.2"
+version = "1.77.3"
 dependencies = [
  "crossterm",
  "dirs",
@@ -220,7 +220,7 @@ dependencies = [
 
 [[package]]
 name = "irust_repl"
-version = "0.25.1"
+version = "0.25.2"
 dependencies = [
  "dirs",
  "serde",

@@ -1,3 +1,7 @@
+**1.77.3**
+- Clean up on exit: delete everything the session built in the shared target directory, not just its project folder (#146, #164, first proposed by AdrianZhaoDev in #163)
+- Clean up after piped use too (`echo '1+1' | irust`), it used to leave everything behind
+
 **1.77.2**
 - Fix statement checking with newer cargo (nightly prints `[unoptimized + partial debuginfo]`): detect success with cargo's exit code instead of parsing its output (#161, #162 by DannyStoll1)
 - Fix `:type ()` printing `Unknown` with newer cargo
