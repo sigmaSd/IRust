@@ -60,7 +60,7 @@ POSITIONAL ARGUMENTS:
 
             let mut repl = Repl::default();
             #[allow(clippy::blocks_in_conditions)]
-            match (|| -> irust::Result<EvalResult> {
+            let exit_code = match (|| -> irust::Result<EvalResult> {
                 let mut input = String::new();
                 stdin.read_to_string(&mut input)?;
                 let result = repl.eval_with_configuration(EvalConfig {
@@ -81,13 +81,16 @@ POSITIONAL ARGUMENTS:
                             irust::format_err(&result.output, false, &repl.cargo.name)
                         );
                     }
-                    exit(0)
+                    0
                 }
                 Err(e) => {
                     eprintln!("failed to evaluate input, error: {e}");
-                    exit(1)
+                    1
                 }
-            }
+            };
+            // `exit` doesn't run destructors, drop the repl so it cleans up after itself
+            drop(repl);
+            exit(exit_code)
         }
     }
 
@@ -141,6 +144,7 @@ POSITIONAL ARGUMENTS:
 
     // Start IRust
     let err = irust.run().err();
+    drop(irust);
 
     // Now IRust has been dropped we can safely print to stderr
     if let Some(err) = err {
