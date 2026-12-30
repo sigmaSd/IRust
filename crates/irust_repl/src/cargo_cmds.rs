@@ -456,9 +456,16 @@ edition = \"{edition}\"",
         Ok(())
     }
 
-    /// Delete this repl specific folder, so for example `/tmp/irust_repls/irust_host_repl_$id` will
-    /// be deleted
+    /// Delete this REPL's project and executables, keeping the shared target directory.
     pub fn delete_project(&self) -> io::Result<()> {
-        std::fs::remove_dir_all(&self.paths.irust_dir)
+        let mut result = fs::remove_dir_all(&self.paths.irust_dir);
+        for path in [&self.paths.exe_path, &self.paths.release_exe_path] {
+            if let Err(err) = fs::remove_file(path)
+                && err.kind() != io::ErrorKind::NotFound
+            {
+                result = result.and(Err(err));
+            }
+        }
+        result
     }
 }

@@ -16,6 +16,41 @@ fn repl() {
 }
 
 #[test]
+fn dropping_a_repl_only_removes_its_own_executables() {
+    let mut repl = Repl::default();
+    let mut other = Repl::default();
+    assert!(repl.eval("1").unwrap().status.success());
+    assert!(other.eval("2").unwrap().status.success());
+
+    let paths = repl.cargo.paths.clone();
+    let (status, output) = repl
+        .cargo
+        .cargo_build_output(false, true, repl.toolchain())
+        .unwrap();
+    assert!(status.success(), "{output}");
+    assert!(paths.exe_path.is_file());
+    assert!(paths.release_exe_path.is_file());
+    drop(repl);
+
+    assert!(!paths.irust_dir.exists());
+    assert!(!paths.exe_path.exists());
+    assert!(!paths.release_exe_path.exists());
+    assert!(other.cargo.paths.exe_path.is_file());
+}
+
+#[test]
+fn missing_debug_executable_does_not_prevent_release_cleanup() {
+    let cargo = cargo_cmds::Cargo::default();
+    cargo.cargo_new(Edition::default()).unwrap();
+    let release = &cargo.paths.release_exe_path;
+    std::fs::create_dir_all(release.parent().unwrap()).unwrap();
+    std::fs::write(release, b"release").unwrap();
+
+    cargo.delete_project().unwrap();
+    assert!(!release.exists());
+}
+
+#[test]
 fn two_repls_at_the_same_time() {
     let mut repl1 = Repl::default();
     let mut repl2 = Repl::default();
